@@ -1,0 +1,19 @@
+# [변경: 2026-12-04 17:13, 김병현 수정] 로컬에서 이미지로 띄워 보는 compose 최초 작성
+# 사용: cp .env.example .env → ADMIN_PASSWORD_PREFIX 채우기 → docker compose up --build
+services:
+  app:
+    build: .
+    image: ghcr.io/qudgus3822/self-introduce:local
+    ports:
+      - "8080:8080"
+    environment:
+      ADMIN_PASSWORD_PREFIX: ${ADMIN_PASSWORD_PREFIX:-}
+      ADMIN_PASSWORD_DATE_FORMAT: ${ADMIN_PASSWORD_DATE_FORMAT:-YYYYMMDD}
+      APP_TITLE: ${APP_TITLE:-우리 모임 자기소개}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    volumes:
+      - intro-data:/data
+    restart: unless-stopped
+
+volumes:
+  intro-data:

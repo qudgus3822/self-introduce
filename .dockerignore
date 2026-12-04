@@ -1,0 +1,14 @@
+node_modules
+dist
+data
+design
+.git
+.github
+.claude
+.env
+.env.*
+*.db
+*.db-*
+Dockerfile
+docker-compose.yml
+README.md

@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- [변경: 2026-12-04 17:13, 김병현 수정] 자기소개 목록·작성 화면 최초 작성 -->
+<!-- [변경: 2026-12-04 17:40, 김병현 수정] 단톡방 공유용 파스텔 디자인, 오리지널 새싹산 캐릭터, 링크 미리보기(og) 태그 추가 -->
+<!-- __APP_TITLE__, __PUBLIC_URL__ 은 서버가 환경변수 값으로 바꿔서 내려준다 -->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>__APP_TITLE__</title>
+    <meta name="description" content="링크 눌러서 자기소개 남겨 주세요! 서로 알아가 봐요 🌱" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="__APP_TITLE__" />
+    <meta property="og:description" content="링크 눌러서 자기소개 남겨 주세요! 서로 알아가 봐요 🌱" />
+    <meta property="og:url" content="__PUBLIC_URL__/" />
+    <meta property="og:image" content="__PUBLIC_URL__/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fff7ef" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/avatar.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <!-- 오리지널 캐릭터: 머리에 새싹이 난 동글동글 산 -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mascot" viewBox="0 0 120 112">
+        <ellipse cx="60" cy="107" rx="40" ry="4.5" fill="#4a3b36" opacity=".08" />
+        <ellipse cx="17" cy="86" rx="8" ry="5.5" fill="#86d6b0" transform="rotate(-35 17 86)" />
+        <ellipse cx="103" cy="86" rx="8" ry="5.5" fill="#86d6b0" transform="rotate(35 103 86)" />
+        <path
+          d="M14 96 C12 74 34 28 60 27 C86 28 108 74 106 96 C105 103 99 106 92 106 L28 106 C21 106 15 103 14 96 Z"
+          fill="#9fe3c4"
+        />
+        <path
+          d="M43 40 C49 32 54 28 60 28 C66 28 71 32 77 40 C73 43 69 40 66 44 C63 40 57 40 54 44 C51 40 47 43 43 40 Z"
+          fill="#ffffff"
+        />
+        <path d="M60 29 V15" stroke="#58b97f" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M60 18 C52 18 46 13 46 6 C54 6 60 11 60 18 Z" fill="#7fd39c" />
+        <path d="M60 16 C68 16 74 11 74 4 C66 4 60 9 60 16 Z" fill="#7fd39c" />
+        <circle cx="46" cy="68" r="5.2" fill="#4a3b36" />
+        <circle cx="47.8" cy="66.2" r="1.7" fill="#fff" />
+        <circle cx="74" cy="68" r="5.2" fill="#4a3b36" />
+        <circle cx="75.8" cy="66.2" r="1.7" fill="#fff" />
+        <ellipse cx="36" cy="79" rx="7.5" ry="4.5" fill="#ff9fb5" opacity=".75" />
+        <ellipse cx="84" cy="79" rx="7.5" ry="4.5" fill="#ff9fb5" opacity=".75" />
+        <path d="M54 76 Q60 82 66 76" stroke="#4a3b36" stroke-width="2.8" fill="none" stroke-linecap="round" />
+      </symbol>
+    </svg>
+
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-mascot">
+          <span class="bubble">반가워요! 👋</span>
+          <svg class="mascot bounce" viewBox="0 0 120 112" aria-hidden="true"><use href="#mascot" /></svg>
+        </div>
+        <h1><a href="#">__APP_TITLE__</a></h1>
+        <p class="sub">자기소개 남기고 서로 알아가 봐요 🌱</p>
+        <p id="total" class="total" hidden></p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- 목록 화면 -->
+      <section id="list-view">
+        <div class="toolbar">
+          <label class="search">
+            <span class="sr-only">닉네임 검색</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4" />
+              <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <input id="search" type="search" placeholder="닉네임으로 찾기" autocomplete="off" maxlength="20" />
+          </label>
+          <a class="btn primary" href="#write">✏️ 소개 쓰기</a>
+        </div>
+        <p id="count" class="count" aria-live="polite"></p>
+        <ul id="list" class="cards"></ul>
+        <div id="empty" class="empty" hidden>
+          <svg class="mascot small" viewBox="0 0 120 112" aria-hidden="true"><use href="#mascot" /></svg>
+          <p id="empty-text">불러오는 중이에요...</p>
+        </div>
+      </section>
+
+      <!-- 작성 화면 -->
+      <section id="write-view" hidden>
+        <a class="back" href="#">← 목록으로</a>
+
+        <form id="intro-form" class="form">
+          <div class="form-head">
+            <svg class="mascot tiny wiggle" viewBox="0 0 120 112" aria-hidden="true"><use href="#mascot" /></svg>
+            <div>
+              <h2>나를 소개해 주세요 ✨</h2>
+              <p>모든 칸을 채워 주세요. 등록하면 모두에게 보여요!</p>
+            </div>
+          </div>
+
+          <label class="field nickname">
+            <span>🏷️ 닉네임</span>
+            <input name="nickname" required maxlength="20" placeholder="모임에서 불릴 이름" autocomplete="nickname" />
+          </label>
+
+          <label class="field">
+            <span>💼 하고있는일</span>
+            <input name="job" required maxlength="50" placeholder="예: 회사원, 대학생, 취준생" />
+          </label>
+
+          <label class="field">
+            <span>📍 직장위치</span>
+            <input name="workLocation" required maxlength="50" placeholder="예: 강남, 재택" />
+          </label>
+
+          <label class="field">
+            <span>🧩 MBTI</span>
+            <select name="mbti" required>
+              <option value="" disabled selected>골라 주세요</option>
+              <optgroup label="I (내향)">
+                <option>ISTJ</option><option>ISFJ</option><option>INFJ</option><option>INTJ</option>
+                <option>ISTP</option><option>ISFP</option><option>INFP</option><option>INTP</option>
+              </optgroup>
+              <optgroup label="E (외향)">
+                <option>ESTP</option><option>ESFP</option><option>ENFP</option><option>ENTP</option>
+                <option>ESTJ</option><option>ESFJ</option><option>ENFJ</option><option>ENTJ</option>
+              </optgroup>
+              <option>모름</option>
+            </select>
+          </label>
+
+          <fieldset class="field">
+            <legend>💘 애인 유무</legend>
+            <div class="segmented">
+              <label><input type="radio" name="relationship" value="유" required /><span>있어요 💑</span></label>
+              <label><input type="radio" name="relationship" value="무" /><span>없어요 🙋</span></label>
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span>🍻 주량/흡연</span>
+            <input name="drinkSmoke" required maxlength="50" placeholder="예: 맥주 2캔 / 비흡연" />
+          </label>
+
+          <label class="field">
+            <span>💞 이상형</span>
+            <input name="idealType" required maxlength="100" placeholder="예: 대화가 잘 통하는 사람" />
+          </label>
+
+          <label class="field">
+            <span>🎮 취미</span>
+            <input name="hobby" required maxlength="100" placeholder="예: 러닝, 보드게임" />
+          </label>
+
+          <label class="field">
+            <span>😋 좋아하는 음식</span>
+            <input name="favoriteFood" required maxlength="50" placeholder="예: 떡볶이" />
+          </label>
+
+          <label class="field">
+            <span>🙅 싫어하는 음식</span>
+            <input name="dislikedFood" required maxlength="50" placeholder="예: 오이" />
+          </label>
+
+          <fieldset class="field">
+            <legend>📅 모임참석 가능한 요일</legend>
+            <div class="days">
+              <label><input type="checkbox" name="availableDays" value="월" /><span>월</span></label>
+              <label><input type="checkbox" name="availableDays" value="화" /><span>화</span></label>
+              <label><input type="checkbox" name="availableDays" value="수" /><span>수</span></label>
+              <label><input type="checkbox" name="availableDays" value="목" /><span>목</span></label>
+              <label><input type="checkbox" name="availableDays" value="금" /><span>금</span></label>
+              <label><input type="checkbox" name="availableDays" value="토" /><span>토</span></label>
+              <label><input type="checkbox" name="availableDays" value="일" /><span>일</span></label>
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span>💬 하고 싶은 한마디</span>
+            <textarea name="message" required maxlength="300" rows="3" placeholder="예: 잘 부탁드려요!"></textarea>
+          </label>
+
+          <div id="form-errors" class="form-errors" role="alert" hidden></div>
+          <button id="submit-btn" class="btn primary block big" type="submit">🎉 등록하기</button>
+        </form>
+      </section>
+
+      <footer class="foot">made with 🌱</footer>
+    </main>
+
+    <!-- 삭제 확인 -->
+    <dialog id="delete-dialog">
+      <form id="delete-form" method="dialog">
+        <h3>🗑️ 자기소개 삭제</h3>
+        <p class="muted"><strong id="delete-target"></strong> 님의 자기소개를 삭제할까요?</p>
+        <label class="field">
+          <span>관리자 비밀번호</span>
+          <input
+            id="delete-password"
+            type="password"
+            required
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+        </label>
+        <p id="delete-error" class="error" hidden></p>
+        <div class="actions">
+          <button type="button" class="btn" id="delete-cancel">취소</button>
+          <button type="submit" class="btn danger" id="delete-submit">삭제</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

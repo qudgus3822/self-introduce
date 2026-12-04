@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- [변경: 2026-12-04 17:40, 김병현 수정] 카카오톡 링크 미리보기 이미지(public/og.png, 1200x630) 원본 -->
+<!-- 다시 만들기: google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=8000 \
+       --screenshot=public/og.png "file://$PWD/design/og.html" -->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=block" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        padding: 0 90px;
+        box-sizing: border-box;
+        background-color: #fff7ef;
+        background-image: radial-gradient(#ffe2cf 3px, transparent 3px);
+        background-size: 36px 36px;
+        color: #4a3b36;
+        font-family: 'Jua', sans-serif;
+      }
+      .mascot {
+        flex: none;
+        width: 360px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 84px;
+        font-weight: 400;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      h1 span {
+        background: linear-gradient(transparent 60%, #ffe28a 60% 92%, transparent 92%);
+      }
+      p {
+        margin: 18px 0 30px;
+        color: #9c8a82;
+        font-size: 36px;
+      }
+      .friends {
+        display: flex;
+        gap: 14px;
+      }
+      .friends svg {
+        width: 92px;
+        height: 92px;
+        filter: drop-shadow(0 4px 0 #f3e4d9);
+      }
+      .bubble {
+        position: absolute;
+        top: 58px;
+        left: 236px;
+        padding: 10px 24px;
+        border: 4px solid #4a3b36;
+        border-radius: 28px 28px 28px 8px;
+        background: #fff;
+        font-size: 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="mascot" viewBox="0 0 120 112">
+      <ellipse cx="60" cy="107" rx="40" ry="4.5" fill="#4a3b36" opacity=".08" />
+      <ellipse cx="17" cy="86" rx="8" ry="5.5" fill="#86d6b0" transform="rotate(-35 17 86)" />
+      <ellipse cx="103" cy="86" rx="8" ry="5.5" fill="#86d6b0" transform="rotate(35 103 86)" />
+      <path d="M14 96 C12 74 34 28 60 27 C86 28 108 74 106 96 C105 103 99 106 92 106 L28 106 C21 106 15 103 14 96 Z" fill="#9fe3c4" />
+      <path d="M43 40 C49 32 54 28 60 28 C66 28 71 32 77 40 C73 43 69 40 66 44 C63 40 57 40 54 44 C51 40 47 43 43 40 Z" fill="#ffffff" />
+      <path d="M60 29 V15" stroke="#58b97f" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M60 18 C52 18 46 13 46 6 C54 6 60 11 60 18 Z" fill="#7fd39c" />
+      <path d="M60 16 C68 16 74 11 74 4 C66 4 60 9 60 16 Z" fill="#7fd39c" />
+      <circle cx="46" cy="68" r="5.2" fill="#4a3b36" />
+      <circle cx="47.8" cy="66.2" r="1.7" fill="#fff" />
+      <circle cx="74" cy="68" r="5.2" fill="#4a3b36" />
+      <circle cx="75.8" cy="66.2" r="1.7" fill="#fff" />
+      <ellipse cx="36" cy="79" rx="7.5" ry="4.5" fill="#ff9fb5" opacity=".75" />
+      <ellipse cx="84" cy="79" rx="7.5" ry="4.5" fill="#ff9fb5" opacity=".75" />
+      <path d="M54 76 Q60 82 66 76" stroke="#4a3b36" stroke-width="2.8" fill="none" stroke-linecap="round" />
+    </svg>
+    <span class="bubble">반가워요! 👋</span>
+    <div>
+      <h1><span>자기소개</span><br />남겨 주세요!</h1>
+      <p>서로 알아가 봐요 🌱</p>
+      <div class="friends" id="friends"></div>
+    </div>
+    <script src="../public/avatar.js"></script>
+    <script>
+      document.getElementById('friends').innerHTML = [0, 1, 2, 3, 4, 5]
+        .map((i) => window.Avatar.byIndex(i, i, ''))
+        .join('');
+    </script>
+  </body>
+</html>
