@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { Intro, IntroInput, IntroRow, Weekday } from './types/intro.js';
+import type { Intro, IntroImportEntry, IntroImportResult, IntroInput, IntroRow, Weekday } from './types/intro.js';
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS intros (
@@ -59,17 +59,49 @@ export class IntroRepository {
     this.db.exec(SCHEMA);
   }
 
-  /** 최신순 목록. query 가 있으면 닉네임 부분 일치 검색 */
+  /**
+   * 최신순 목록. query 가 있으면 닉네임 부분 일치 검색
+   * [변경: 2026-12-14 12:59, 김병현 수정] 옮겨 온 예전 자기소개가 날짜 순서대로 섞이도록 id 대신 작성 시각 기준으로 정렬
+   */
   list(query = ''): Intro[] {
     const rows = query
       ? this.db
-          .prepare(`SELECT * FROM intros WHERE nickname LIKE ? ESCAPE '\\' ORDER BY id DESC`)
+          .prepare(`SELECT * FROM intros WHERE nickname LIKE ? ESCAPE '\\' ORDER BY created_at DESC, id DESC`)
           .all(`%${escapeLike(query)}%`)
-      : this.db.prepare('SELECT * FROM intros ORDER BY id DESC').all();
+      : this.db.prepare('SELECT * FROM intros ORDER BY created_at DESC, id DESC').all();
     return (rows as unknown as IntroRow[]).map(toIntro);
   }
 
   create(input: IntroInput): Intro {
+    return this.insert(input, new Date().toISOString());
+  }
+
+  /**
+   * [변경: 2026-12-14 12:59, 김병현 수정] 작성 시각을 지정해 한 트랜잭션으로 넣는다(이전 데이터 옮기기용).
+   * 같은 닉네임·작성 시각이 이미 있으면 건너뛰므로 같은 원본으로 여러 번 돌려도 중복되지 않는다
+   */
+  importMany(entries: readonly IntroImportEntry[]): IntroImportResult {
+    const exists = this.db.prepare('SELECT 1 FROM intros WHERE nickname = ? AND created_at = ? LIMIT 1');
+    const result: IntroImportResult = { inserted: [], duplicates: [] };
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const entry of entries) {
+        if (exists.get(entry.input.nickname, entry.createdAt)) {
+          result.duplicates.push(entry);
+          continue;
+        }
+        result.inserted.push(this.insert(entry.input, entry.createdAt));
+      }
+      this.db.exec('COMMIT');
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
+    return result;
+  }
+
+  /** [변경: 2026-12-14 12:59, 김병현 수정] create 의 INSERT 를 작성 시각을 받도록 분리 */
+  private insert(input: IntroInput, createdAt: string): Intro {
     const row = this.db
       .prepare(
         `INSERT INTO intros (
@@ -91,7 +123,7 @@ export class IntroRepository {
         input.dislikedFood,
         input.availableDays.join(''),
         input.message,
-        new Date().toISOString(),
+        createdAt,
       );
     return toIntro(row as unknown as IntroRow);
   }

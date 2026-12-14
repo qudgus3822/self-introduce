@@ -28,6 +28,20 @@ export interface Intro extends IntroInput {
   createdAt: string;
 }
 
+/** [변경: 2026-12-14 12:59, 김병현 수정] 작성 시각을 지정해 넣는 자기소개(이전 데이터 옮기기용) */
+export interface IntroImportEntry {
+  input: IntroInput;
+  /** ISO 8601(UTC) */
+  createdAt: string;
+}
+
+/** [변경: 2026-12-14 12:59, 김병현 수정] 옮기기 결과 */
+export interface IntroImportResult {
+  inserted: Intro[];
+  /** 같은 닉네임·작성 시각이 이미 있어서 건너뛴 항목 */
+  duplicates: IntroImportEntry[];
+}
+
 /** intros 테이블의 한 행 */
 export interface IntroRow {
   id: number;

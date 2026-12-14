@@ -77,6 +77,30 @@ google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-
   --screenshot=public/og.png "file://$PWD/design/og.html"
 ```
 
+## 카카오톡 게시판 자기소개 옮기기
+
+오픈채팅 게시판 글(댓글 포함)을 통째로 복사해 텍스트 파일로 저장한 뒤 [옮기기 스크립트](src/scripts/import-kakao.ts)로 넣습니다.
+댓글은 `작성자 줄 → 날짜 줄(12월 1일 오후 3:49) → 양식 본문` 으로 읽고, 작성 시각은 카카오톡에 보이던 시각(KST)으로 저장합니다.
+
+```sh
+npm run build
+npm run import:kakao -- data/kakao.txt           # 미리보기(저장 안 함). data/ 는 git 에 안 올라감
+npm run import:kakao -- data/kakao.txt --apply   # DB_PATH 의 DB 에 저장
+```
+
+- 삭제된 댓글, `(알 수 없음)`(방을 나간 멤버) 댓글, 양식이 아닌 댓글은 건너뜁니다.
+- 닉네임은 카카오톡 닉네임 줄 그대로(예: `히웅 98 구로 남`) 들어갑니다.
+- 애인 유무(`x`, `솔로`, `O` …), MBTI(`ISTP(J)` → `ISTP`), 요일(`평일`, `주말`, `금, 토`, `전부 가능` …)은 알아서 바꾸고, 바꾼 내역을 미리보기에 `↳` 로 보여 줍니다.
+- 읽지 못한 항목은 `✗` 로 알려 주고 그 사람만 빠집니다. 원문 파일을 고쳐 다시 돌리면 됩니다.
+- 같은 닉네임·작성 시각이 이미 있으면 건너뛰므로, 댓글이 늘면 전체를 다시 복사해 돌려도 새 댓글만 들어갑니다.
+
+운영(쿠버네티스) DB 에 바로 넣을 때는 이 스크립트가 들어간 이미지가 배포된 뒤 표준입력으로 넘깁니다.
+
+```sh
+kubectl exec -i -n <네임스페이스> deploy/<디플로이먼트> -- node dist/scripts/import-kakao.js < data/kakao.txt           # 미리보기
+kubectl exec -i -n <네임스페이스> deploy/<디플로이먼트> -- node dist/scripts/import-kakao.js --apply < data/kakao.txt   # 저장
+```
+
 ## API
 
 | 메서드 | 경로 | 설명 |
